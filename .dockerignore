@@ -64,3 +64,7 @@ docker/postgres/.env
 !data/processed/
 !data/processed/features/
 !data/processed/features/transaction_features.parquet
+src/api/main.py.backup_before_prometheus
+
+# DVC metadata and local cache (not required at API runtime)
+.dvc/
