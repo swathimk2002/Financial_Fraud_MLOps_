@@ -195,11 +195,11 @@ Run the test suite:
 
 Latest local test results:
 
-- Total tests: 70
-- Passed: 70
+- Total tests: 74
+- Passed: 74
 - Failed: 0
 - Warnings: 3
-- Execution time: 10.36 seconds
+- Execution time: 9.05 seconds
 
 The tests cover ingestion, validation, preprocessing, feature engineering, model selection, API functionality, database operations, S3 storage and streaming.
 

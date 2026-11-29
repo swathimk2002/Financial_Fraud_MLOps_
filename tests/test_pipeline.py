@@ -117,3 +117,17 @@ def test_pipeline_does_not_upload_by_default(tmp_path):
 
     # Existing default behaviour is covered by the function signature.
     assert save_pipeline_results.__defaults__ == (False,)
+def test_pipeline_quarantines_non_numeric_amount(tmp_path):
+    """Quarantine rows containing non-numeric transaction amounts."""
+    dataframe = create_valid_transactions()
+    dataframe["amount"] = dataframe["amount"].astype(object)
+    dataframe.loc[0, "amount"] = "abc"
+
+    file_path = tmp_path / "non_numeric_amount.csv"
+    dataframe.to_csv(file_path, index=False)
+
+    result = run_data_pipeline(file_path)
+
+    assert len(result.cleaned_dataframe) == 1
+    assert len(result.quarantined_dataframe) == 1
+    assert result.quarantined_dataframe.iloc[0]["amount"] == "abc"

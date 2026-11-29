@@ -86,18 +86,22 @@ def run_data_pipeline(
 
     invalid_mask = dataframe.isna().any(axis=1)
 
-    for column in NUMERIC_COLUMNS:
-        numeric_values = pd.to_numeric(
-            dataframe[column], errors="coerce"
-        )
+    # Convert numeric columns safely before checking their values.
+    numeric_data = {
+        column: pd.to_numeric(dataframe[column], errors="coerce")
+        for column in NUMERIC_COLUMNS
+    }
+
+    for column, numeric_values in numeric_data.items():
         invalid_mask |= (
             numeric_values.isna() | ~np.isfinite(numeric_values)
         )
 
-    invalid_mask |= dataframe["amount"] < 0
+    # Check negative amounts and balances using converted numeric values.
+    invalid_mask |= numeric_data["amount"] < 0
 
     for column in BALANCE_COLUMNS:
-        invalid_mask |= dataframe[column] < 0
+        invalid_mask |= numeric_data[column] < 0
 
     for column in LABEL_COLUMNS:
         invalid_mask |= ~dataframe[column].isin([0, 1])
