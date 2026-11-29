@@ -1,4 +1,4 @@
-﻿FROM python:3.11-slim
+FROM python:3.11-slim
 
 WORKDIR /app
 
@@ -8,9 +8,12 @@ ENV PYTHONUNBUFFERED=1
 RUN mkdir -p "/D:/Financial_Fraud_MLOps" && \
     ln -s /app/mlartifacts "/D:/Financial_Fraud_MLOps/mlartifacts"
 
-COPY requirements.txt .
+COPY requirements-api.txt .
 
-RUN pip install --no-cache-dir -r requirements.txt
+
+RUN pip install --no-cache-dir --timeout=300 --retries=10 -r requirements-api.txt
+
+RUN pip install --no-cache-dir --no-deps xgboost==2.1.3
 
 COPY . .
 

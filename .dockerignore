@@ -1,4 +1,4 @@
-﻿# Python cache and compiled files
+# Python cache and compiled files
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -54,8 +54,7 @@ mlflow.db-*
 mlflow.db.pre-docker-backup
 mlartifacts/
 
-# Model and evaluation artifacts (mounted at runtime)
-artifacts/
+# Model and evaluation artifacts required by the API image
 
 # Local environment and credentials
 docker/postgres/.env
@@ -68,3 +67,7 @@ src/api/main.py.backup_before_prometheus
 
 # DVC metadata and local cache (not required at API runtime)
 .dvc/
+
+
+# Local XGBoost wheel is no longer needed in the Docker build
+xgboost-*.whl
