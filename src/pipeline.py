@@ -86,6 +86,10 @@ def run_data_pipeline(
 
     invalid_mask = dataframe.isna().any(axis=1)
 
+    # Identify exact duplicate rows. Keep the first occurrence.
+    duplicate_mask = dataframe.duplicated(keep="first")
+    invalid_mask |= duplicate_mask
+
     # Convert numeric columns safely before checking their values.
     numeric_data = {
         column: pd.to_numeric(dataframe[column], errors="coerce")
@@ -108,12 +112,20 @@ def run_data_pipeline(
 
     invalid_mask |= ~dataframe["type"].isin(VALID_TRANSACTION_TYPES)
 
+    # Separate accepted and quarantined records.
+    cleaned_dataframe = dataframe.loc[~invalid_mask].copy()
+    quarantined_dataframe = dataframe.loc[invalid_mask].copy()
+
+    # Store converted numeric values in the cleaned output.
+    for column, numeric_values in numeric_data.items():
+        cleaned_dataframe[column] = numeric_values.loc[~invalid_mask].to_numpy()
+
     return DataPipelineResult(
         source_path=str(path),
         dataframe=dataframe,
         validation_report=validation_report,
-        cleaned_dataframe=dataframe.loc[~invalid_mask].copy(),
-        quarantined_dataframe=dataframe.loc[invalid_mask].copy(),
+        cleaned_dataframe=cleaned_dataframe,
+        quarantined_dataframe=quarantined_dataframe,
     )
 
 
