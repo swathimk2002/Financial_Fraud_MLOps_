@@ -91,10 +91,18 @@ def test_infinite_amount(valid_transactions):
     assert not validate_transactions(df).is_valid
 
 
-def test_non_numeric_amount(valid_transactions):
-    """Reject non-numeric transaction amounts."""
+def test_numeric_strings_are_valid(valid_transactions):
+    """Accept numeric strings that can be converted into numbers."""
     df = valid_transactions.copy()
     df["amount"] = df["amount"].astype(str)
+    assert validate_transactions(df).is_valid
+
+
+def test_non_numeric_amount(valid_transactions):
+    """Reject transaction amounts that cannot be converted into numbers."""
+    df = valid_transactions.copy()
+    df["amount"] = df["amount"].astype(object)
+    df.loc[0, "amount"] = "abc"
     assert not validate_transactions(df).is_valid
 
 

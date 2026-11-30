@@ -86,11 +86,17 @@ def validate_transactions(df: pd.DataFrame) -> ValidationReport:
         if column not in df.columns:
             continue
 
-        if not pd.api.types.is_numeric_dtype(df[column]):
-            errors.append(f"Column '{column}' must be numeric.")
+        numeric_values = pd.to_numeric(df[column], errors="coerce")
+
+        # Reject non-empty values that cannot be converted to numbers.
+        invalid_numeric = df[column].notna() & numeric_values.isna()
+
+        if invalid_numeric.any():
+            errors.append(f"Column '{column}' must contain numeric values.")
             continue
 
-        values = df[column].dropna()
+        # Check for infinite values after conversion.
+        values = numeric_values.dropna()
 
         if not np.isfinite(values).all():
             errors.append(f"Column '{column}' contains infinite values.")

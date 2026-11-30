@@ -131,3 +131,41 @@ def test_pipeline_quarantines_non_numeric_amount(tmp_path):
     assert len(result.cleaned_dataframe) == 1
     assert len(result.quarantined_dataframe) == 1
     assert result.quarantined_dataframe.iloc[0]["amount"] == "abc"
+
+def test_pipeline_quarantines_duplicate_rows(tmp_path):
+    """Keep the first transaction and quarantine exact duplicates."""
+    dataframe = create_valid_transactions()
+    dataframe = pd.concat(
+        [dataframe, dataframe.iloc[[0]]],
+        ignore_index=True,
+    )
+
+    file_path = tmp_path / "duplicate_transactions.csv"
+    dataframe.to_csv(file_path, index=False)
+
+    result = run_data_pipeline(file_path)
+
+    assert len(result.cleaned_dataframe) == 2
+    assert len(result.quarantined_dataframe) == 1
+    assert result.quarantined_dataframe.iloc[0]["nameOrig"] == "C1"
+
+
+def test_pipeline_normalizes_numeric_columns(tmp_path):
+    """Convert valid numeric strings in cleaned output to numeric types."""
+    dataframe = create_valid_transactions()
+    dataframe["amount"] = dataframe["amount"].astype(object)
+    dataframe.loc[0, "amount"] = "100.0"
+    dataframe.loc[1, "amount"] = "abc"
+
+    file_path = tmp_path / "numeric_string_transactions.csv"
+    dataframe.to_csv(file_path, index=False)
+
+    result = run_data_pipeline(file_path)
+
+    assert len(result.cleaned_dataframe) == 1
+    assert len(result.quarantined_dataframe) == 1
+    assert pd.api.types.is_numeric_dtype(
+        result.cleaned_dataframe["amount"]
+    )
+    assert result.dataframe["amount"].dtype == object
+    assert result.quarantined_dataframe.iloc[0]["amount"] == "abc"
