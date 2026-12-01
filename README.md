@@ -1,5 +1,9 @@
 ﻿# Financial Fraud Detection Using Data Engineering, AWS, Kafka and MLOps
 
+<p align="center">
+  <img src="images/architecture.png" alt="Financial Fraud Detection MLOps Architecture" width="100%">
+</p>
+
 ## 1. Project Overview
 
 An end-to-end financial fraud detection project that combines machine learning, data engineering, cloud storage, streaming, model management, API deployment and monitoring.
